@@ -1,0 +1,113 @@
+﻿<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Website</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Afacad:wght@400;500;600;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/daisyui@5/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@5/dist/full.min.css" rel="stylesheet" type="text/css" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="styles.css?v=20260227b" />
+  <link rel="stylesheet" href="about-section.css?v=20260227b" />
+  <link rel="stylesheet" href="skills-section.css?v=20260227b" />
+  <link rel="stylesheet" href="projects-section.css?v=20260227b" />
+  <link rel="stylesheet" href="project-overlay.css?v=20260227b" />
+  <link rel="stylesheet" href="certificate-section.css?v=20260227b" />
+  <link rel="stylesheet" href="online-section.css?v=20260227b" />
+  <link rel="stylesheet" href="contact-section.css?v=20260227b" />
+</head>
+<body class="locked-scroll">
+  <header class="site-header">
+    <div class="mx-auto w-full max-w-[1400px] px-6 lg:px-10">
+      <div class="topbar">
+        <a class="brand leading-none" href="#home">| Portofolio Website</a>
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <ul class="nav-links">
+            <li><a class="active-link" href="#home" data-nav="home">Home</a></li>
+            <li><a href="#about" data-nav="about" data-open-about>About Me</a></li>
+            <li><a href="#skills" data-nav="skills" data-open-skills>Resume</a></li>
+            <li><a href="#projects" data-nav="project" data-open-projects>Project</a></li>
+            <li><a href="#contact" data-nav="contact" data-open-contact>Contact</a></li>
+          </ul>
+        </nav>
+        <div class="mobile-nav">
+          <button type="button" class="mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenuPanel">
+            <span class="mobile-menu-icon">☰</span>
+          </button>
+        </div>
+      </div>
+      <nav id="mobileMenuPanel" class="mobile-menu-panel" aria-label="Mobile navigation" hidden>
+        <ul class="mobile-menu-list">
+          <li><a class="active-link" href="#home" data-nav="home">Home</a></li>
+          <li><a href="#about" data-nav="about" data-open-about>About Me</a></li>
+          <li><a href="#skills" data-nav="skills" data-open-skills>Resume</a></li>
+          <li><a href="#projects" data-nav="project" data-open-projects>Project</a></li>
+          <li><a href="#contact" data-nav="contact" data-open-contact>Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero-shell relative overflow-hidden min-h-screen">
+      <div class="mx-auto w-full max-w-[1400px] px-6 lg:px-10 relative z-20 pt-32 lg:pt-36">
+        <div class="hero-grid grid lg:grid-cols-2 items-center gap-8 lg:gap-2">
+          <div class="visual-wrap relative h-[470px] lg:h-[560px] flex items-end justify-center lg:justify-start">
+            <img src="img/person/person-vector.png" alt="Foto profil" class="person-art" />
+          </div>
+
+          <div class="copy-wrap text-right lg:text-left pb-10 lg:pb-24">
+            <h1 class="intro-title">
+              Hi There,<br />
+              <span class="name-line">I'm Hafizhah <span class="accent">Salmaa</span></span>
+            </h1>
+            <p class="intro-sub mt-5">UI/UX &amp; Frontend Enthusiast</p>
+            <a href="#about" class="btn about-btn mt-14 rounded-full border-none" data-open-about>
+              <span class="heart-mark">&hearts;</span>
+              About Me
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <svg class="wave-layer" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          fill="#fafafa"
+          d="M0,230 C220,60 520,55 760,200 C950,315 1210,310 1440,170 L1440,320 L0,320 Z"
+        ></path>
+      </svg>
+    </section>
+
+    <section id="about" class="about-host" aria-live="polite">
+      <div id="aboutMount" class="about-mount-loading">Memuat About Me...</div>
+    </section>
+
+    <section id="skills" class="skills-host" aria-live="polite">
+      <div id="skillsMount" class="skills-mount-loading">Memuat Skills and Experience...</div>
+    </section>
+
+    <section id="projects" class="projects-host" aria-live="polite">
+      <div id="projectsMount" class="projects-mount-loading">Memuat Projects...</div>
+    </section>
+
+    <section id="certificate" class="certificate-host" aria-live="polite">
+      <div id="certificateMount" class="certificate-mount-loading">Memuat Certificate and Learning...</div>
+    </section>
+
+    <section id="online" class="online-host" aria-live="polite">
+      <div id="onlineMount" class="online-mount-loading">Memuat Online Presence...</div>
+    </section>
+
+    <section id="contact" class="contact-host" aria-live="polite">
+      <div id="contactMount" class="contact-mount-loading">Memuat Contact Section...</div>
+    </section>
+  </main>
+
+  <div id="overlayMount" aria-live="polite"></div>
+
+  <script src="main.js?v=20260227b"></script>
+</body>
+</html>
