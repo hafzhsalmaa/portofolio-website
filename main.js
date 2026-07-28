@@ -45,8 +45,11 @@ const projectDetails = {
     tools: "Figma",
     role: "UI/UX Designer",
     platform: "Web Dashboard",
-    duration: "4 weeks",
+    loginEmail: "penulists2@gmail.com",
+    loginPassword: "12345678",
     category: "Dashboard System",
+    systemUrl: "https://publisync.my.id",
+    duration: "4 weeks",
     caseStudy: "https://docs.google.com/document/d/1eb-oNDKZXTU9plKs0h-jxdF7ml-VQvIxzJg_0sQtcC0/edit?usp=sharing",
     prototype: "https://www.figma.com/design/jgPPAlVjIZQLjrhNQllCki/Sistem-Kolaborasi?node-id=1-905&t=bTsiEpmWrdnIXuAH-1",
     images: [
@@ -326,9 +329,10 @@ function openOverlay(projectKey, fallbackTitle = "Detail Project") {
   const meta = document.getElementById("overlayMeta");
   const titleEl = document.getElementById("projectDetailTitle");
   const descriptionEl = document.getElementById("overlayDescription");
+  const systemLink = document.getElementById("overlaySystem");
   const caseStudyLink = document.getElementById("overlayCaseStudy");
   const prototypeLink = document.getElementById("overlayPrototype");
-  if (!overlay || !gallery || !meta || !titleEl || !descriptionEl || !caseStudyLink || !prototypeLink) return;
+  if (!overlay || !gallery || !meta || !titleEl || !descriptionEl || !systemLink || !caseStudyLink || !prototypeLink) return;
 
   const detail = projectDetails[projectKey];
   if (!detail) {
@@ -336,6 +340,7 @@ function openOverlay(projectKey, fallbackTitle = "Detail Project") {
     descriptionEl.textContent = "";
     gallery.innerHTML = "";
     meta.innerHTML = "<p><span>Info:</span> Detail project belum tersedia.</p>";
+    systemLink.hidden = true;
     caseStudyLink.hidden = true;
     prototypeLink.hidden = true;
   } else {
@@ -350,13 +355,30 @@ function openOverlay(projectKey, fallbackTitle = "Detail Project") {
     const safePlatform = detail.platform || "-";
     const safeDuration = detail.duration || "-";
     const safeCategory = detail.category || "-";
+    const loginInfo =
+      detail.loginEmail || detail.loginPassword
+        ? `
+      <div class="project-login-info">
+        <p><span>Login Email:</span> ${detail.loginEmail || "-"}</p>
+        <p><span>Password:</span> ${detail.loginPassword || "-"}</p>
+      </div>
+    `
+        : "";
     meta.innerHTML = `
       <p><span>Role:</span> ${safeRole}</p>
       <p><span>Tools:</span> ${safeTools}</p>
       <p><span>Platform:</span> ${safePlatform}</p>
       <p><span>Duration:</span> ${safeDuration}</p>
       <p><span>Category:</span> ${safeCategory}</p>
+      ${loginInfo}
     `;
+
+    if (detail.systemUrl) {
+      systemLink.href = detail.systemUrl;
+      systemLink.hidden = false;
+    } else {
+      systemLink.hidden = true;
+    }
 
     if (detail.caseStudy) {
       caseStudyLink.href = detail.caseStudy;

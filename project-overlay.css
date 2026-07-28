@@ -108,6 +108,16 @@
   font-weight: 700;
 }
 
+.project-login-info {
+  display: grid;
+  gap: 0.35rem;
+  grid-column: 2;
+}
+
+.project-login-info p {
+  margin: 0;
+}
+
 .project-overlay-cta {
   margin-top: 1.2rem;
   display: flex;
@@ -176,6 +186,10 @@ body.overlay-open {
 
   .project-overlay-meta {
     grid-template-columns: 1fr;
+  }
+
+  .project-login-info {
+    grid-column: 1;
   }
 
   .project-overlay-cta {
