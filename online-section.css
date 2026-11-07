@@ -1,154 +1,105 @@
-﻿.online-host {
-  background: #fafafa;
-  padding: 1.2rem 0 5rem;
-}
-
-.online-mount-loading {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 1.5rem;
-  font-family: "Afacad", sans-serif;
-  font-size: 1.2rem;
-  color: #213c51;
+.online-host {
+  background: var(--white);
 }
 
 .online-section {
-  background: #fafafa;
+  padding: clamp(6rem, 9vw, 8rem) 0;
 }
 
-.online-inner {
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: 0.5rem 1.25rem;
-  text-align: center;
+.online-layout {
+  display: grid;
+  grid-template-columns: 0.78fr 1.22fr;
+  align-items: center;
+  gap: clamp(3rem, 8vw, 7rem);
 }
 
-.online-title {
-  margin: 0 auto 2.2rem;
-  width: fit-content;
-  font-family: "Baloo 2", cursive;
-  font-size: 48px;
-  font-weight: 800;
-  color: #213c51;
-  line-height: 1.1;
-}
-
-.online-title-pill {
-  position: relative;
-  display: inline-block;
-  z-index: 1;
-}
-
-.online-title-pill::before {
-  content: "";
-  position: absolute;
-  width: 194px;
-  height: 76px;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  background: #dda066;
-  border-radius: 38px;
-  z-index: -1;
-}
-
-.online-desc {
-  margin: 0 auto 3.6rem;
-  max-width: 1100px;
-  color: #000000;
-  font-family: "Afacad", sans-serif;
-  font-size: 24px;
-  font-weight: 600;
-  line-height: 1.45;
+.online-copy > p:last-child {
+  max-width: 500px;
+  margin: 1.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.94rem;
 }
 
 .online-grid {
   display: grid;
-  grid-template-columns: repeat(4, 150px);
-  justify-content: center;
-  align-items: center;
-  gap: 40px 50px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
 }
 
 .online-card {
-  width: 150px;
-  height: 150px;
-  border-radius: 25px;
-  background: #336b89;
-  display: inline-flex;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  color: var(--text);
+  background: var(--surface);
   text-decoration: none;
-  transition: transform 0.2s ease;
+  transition: transform 0.22s var(--ease), border-color 0.22s ease, box-shadow 0.22s var(--ease);
 }
 
 .online-card:hover {
-  transform: translateY(-4px);
+  border-color: rgba(242, 164, 93, 0.6);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-5px);
+}
+
+.online-icon-wrap {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--navy-800);
 }
 
 .online-icon {
-  width: 124px;
-  height: 124px;
-  border-radius: 20px;
-  object-fit: cover;
+  width: 46px;
+  height: 46px;
   display: block;
+  object-fit: contain;
+  border-radius: 12px;
 }
 
-.fiverr-box {
-  width: 124px;
-  height: 124px;
-  border-radius: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: #1dbf72;
-  color: #fafcfe;
-  font-family: "Afacad", sans-serif;
-  font-size: 50px;
-  font-weight: 700;
-  line-height: 1;
+.online-card > span:nth-child(2) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-@media (max-width: 860px) {
-  .online-title {
-    font-size: 38px;
-  }
+.online-card small {
+  color: var(--text-muted);
+  font-size: 0.64rem;
+}
 
-  .online-title-pill::before {
-    width: 170px;
-    height: 64px;
-  }
+.online-card strong {
+  color: var(--navy-900);
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+}
 
-  .online-desc {
-    font-size: 20px;
+.online-card > i {
+  color: var(--orange-600);
+  font-style: normal;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 920px) {
+  .online-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .online-section {
+    padding: 5rem 0;
   }
 
   .online-grid {
-    grid-template-columns: repeat(2, 150px);
-    gap: 30px 36px;
-  }
-}
-
-@media (max-width: 430px) {
-  .online-grid {
-    grid-template-columns: repeat(2, 132px);
-    gap: 22px 20px;
-  }
-
-  .online-card {
-    width: 132px;
-    height: 132px;
-    border-radius: 22px;
-  }
-
-  .online-icon,
-  .fiverr-box {
-    width: 108px;
-    height: 108px;
-    border-radius: 16px;
-  }
-
-  .fiverr-box {
-    font-size: 42px;
+    grid-template-columns: 1fr;
   }
 }

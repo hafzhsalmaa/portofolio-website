@@ -1,41 +1,23 @@
-﻿const body = document.body;
-const homeSection = document.getElementById("home");
-const aboutSection = document.getElementById("about");
-const skillsSection = document.getElementById("skills");
-const projectsSection = document.getElementById("projects");
-const certificateSection = document.getElementById("certificate");
-const onlineSection = document.getElementById("online");
-const contactSection = document.getElementById("contact");
-
-const aboutMount = document.getElementById("aboutMount");
-const skillsMount = document.getElementById("skillsMount");
-const projectsMount = document.getElementById("projectsMount");
-const certificateMount = document.getElementById("certificateMount");
-const onlineMount = document.getElementById("onlineMount");
-const contactMount = document.getElementById("contactMount");
-const overlayMount = document.getElementById("overlayMount");
+const body = document.body;
+const siteHeader = document.getElementById("siteHeader");
 const mobileMenuButton = document.querySelector(".mobile-menu-btn");
 const mobileMenuPanel = document.getElementById("mobileMenuPanel");
+const overlayMount = document.getElementById("overlayMount");
+const certificateLightbox = document.getElementById("certificateLightbox");
+const certificateLightboxImage = document.getElementById("certificateLightboxImage");
+const certificateLightboxTitle = document.getElementById("certificateLightboxTitle");
 
-const navLinks = Array.from(document.querySelectorAll("a[data-nav]"));
-const aboutTriggers = Array.from(document.querySelectorAll("[data-open-about]"));
-const skillsTriggers = Array.from(document.querySelectorAll("[data-open-skills]"));
-const projectsTriggers = Array.from(document.querySelectorAll("[data-open-projects]"));
-const contactTriggers = Array.from(document.querySelectorAll("[data-open-contact]"));
+body.classList.add("js-ready");
 
-let aboutLoaded = false;
-let skillsLoaded = false;
-let projectsLoaded = false;
-let certificateLoaded = false;
-let onlineLoaded = false;
-let contactLoaded = false;
-let overlayLoaded = false;
-
-async function fetchHtmlFresh(path) {
-  const response = await fetch(`${path}?t=${Date.now()}`, { cache: "no-store" });
-  if (!response.ok) throw new Error(`Failed to load ${path}`);
-  return response.text();
-}
+const partials = [
+  { mount: "aboutMount", path: "aboutme-section.html", fallback: "About section could not be loaded." },
+  { mount: "skillsMount", path: "skills-section.html", fallback: "Skills and experience could not be loaded." },
+  { mount: "projectsMount", path: "projects-section.html", fallback: "Projects could not be loaded." },
+  { mount: "certificateMount", path: "certificate-section.html", fallback: "Certificates could not be loaded." },
+  { mount: "onlineMount", path: "online-section.html", fallback: "Online presence could not be loaded." },
+  { mount: "contactMount", path: "contact-section.html", fallback: "Contact section could not be loaded." },
+  { mount: "overlayMount", path: "project-overlay.html", fallback: "" },
+];
 
 const projectDetails = {
   kolaborasi: {
@@ -114,310 +96,294 @@ const projectDetails = {
   },
 };
 
+let activeDialogTrigger = null;
+let revealObserver = null;
+let sectionObserver = null;
+
+async function fetchPartial(path) {
+  const url = new URL(path, window.location.href);
+  url.searchParams.set("v", "20261107");
+  const response = await fetch(url, { cache: "no-store" });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load ${path}: ${response.status}`);
+  }
+
+  return response.text();
+}
+
+async function loadPartial({ mount, path, fallback }) {
+  const target = document.getElementById(mount);
+  if (!target) return;
+
+  try {
+    target.innerHTML = await fetchPartial(path);
+    target.classList.remove("section-loading");
+  } catch (error) {
+    console.error(error);
+    target.innerHTML = fallback ? `<p class="section-load-error">${fallback}</p>` : "";
+    target.classList.remove("section-loading");
+  }
+}
+
 function setActiveMenu(target) {
-  navLinks.forEach((link) => {
-    link.classList.toggle("active-link", link.dataset.nav === target);
+  document.querySelectorAll("[data-nav]").forEach((link) => {
+    const isActive = link.dataset.nav === target;
+    link.classList.toggle("active-link", isActive);
+
+    if (isActive) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
   });
+}
+
+function openMobileMenu() {
+  if (!mobileMenuPanel || !mobileMenuButton) return;
+  mobileMenuPanel.hidden = false;
+  mobileMenuButton.setAttribute("aria-expanded", "true");
+  mobileMenuButton.setAttribute("aria-label", "Close navigation menu");
+  body.classList.add("menu-open");
 }
 
 function closeMobileMenu() {
   if (!mobileMenuPanel || !mobileMenuButton) return;
   mobileMenuPanel.hidden = true;
   mobileMenuButton.setAttribute("aria-expanded", "false");
+  mobileMenuButton.setAttribute("aria-label", "Open navigation menu");
+  body.classList.remove("menu-open");
 }
 
 function toggleMobileMenu() {
   if (!mobileMenuPanel || !mobileMenuButton) return;
-  const willOpen = mobileMenuPanel.hidden;
-  mobileMenuPanel.hidden = !willOpen;
-  mobileMenuButton.setAttribute("aria-expanded", String(willOpen));
+  if (mobileMenuPanel.hidden) {
+    openMobileMenu();
+  } else {
+    closeMobileMenu();
+  }
 }
 
-function normalizeProjectButtons() {
-  const actions = projectsMount.querySelectorAll(".show-detail-btn");
-  const iconMarkup = '<span class="eye-icon" aria-hidden="true">&#128065;</span>';
+function initializeRevealAnimations() {
+  const items = document.querySelectorAll(".reveal:not([data-reveal-ready])");
 
-  actions.forEach((action) => {
-    const label = action.textContent.replace(/\s+/g, " ").trim();
-    const hasIcon = Boolean(action.querySelector(".eye-icon"));
-    const hasLabel = /show detail/i.test(label);
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    items.forEach((item) => item.classList.add("is-visible"));
+    return;
+  }
 
-    if (!hasIcon) {
-      action.insertAdjacentHTML("afterbegin", iconMarkup);
-    }
+  if (!revealObserver) {
+    revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
+    );
+  }
 
-    if (!hasLabel) {
-      const labelNode = document.createElement("span");
-      labelNode.className = "btn-label";
-      labelNode.textContent = "Show Detail";
-      action.appendChild(labelNode);
-    } else if (!action.querySelector(".btn-label")) {
-      const textNodes = Array.from(action.childNodes).filter(
-        (node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim().length > 0
-      );
-      if (textNodes.length > 0) {
-        const labelNode = document.createElement("span");
-        labelNode.className = "btn-label";
-        labelNode.textContent = textNodes.map((n) => n.textContent.trim()).join(" ");
-        textNodes.forEach((n) => n.remove());
-        action.appendChild(labelNode);
-      }
-    }
+  items.forEach((item, index) => {
+    item.dataset.revealReady = "true";
+    item.style.transitionDelay = `${Math.min(index % 4, 3) * 70}ms`;
+    revealObserver.observe(item);
   });
 }
 
-async function loadAboutSection() {
-  if (aboutLoaded) return;
-  try {
-    aboutMount.innerHTML = await fetchHtmlFresh("aboutme-section.html");
-    aboutLoaded = true;
-  } catch {
-    aboutMount.innerHTML = "<p>Gagal memuat konten About Me.</p>";
-  }
-}
+function initializeSectionObserver() {
+  if (!("IntersectionObserver" in window)) return;
 
-async function loadSkillsSection() {
-  if (skillsLoaded) return;
-  try {
-    skillsMount.innerHTML = await fetchHtmlFresh("skills-section.html");
-    skillsLoaded = true;
-  } catch {
-    skillsMount.innerHTML = "<p>Gagal memuat konten Skills and Experience.</p>";
-  }
-}
-
-async function loadProjectsSection() {
-  if (projectsLoaded) return;
-  try {
-    projectsMount.innerHTML = await fetchHtmlFresh("projects-section.html");
-    normalizeProjectButtons();
-    projectsLoaded = true;
-  } catch {
-    projectsMount.innerHTML = "<p>Gagal memuat konten Projects.</p>";
-  }
-}
-
-async function loadOverlayTemplate() {
-  if (overlayLoaded) return;
-  try {
-    overlayMount.innerHTML = await fetchHtmlFresh("project-overlay.html");
-    overlayLoaded = true;
-  } catch {
-    overlayMount.innerHTML = "";
-  }
-}
-
-async function loadCertificateSection() {
-  if (certificateLoaded) return;
-  try {
-    certificateMount.innerHTML = await fetchHtmlFresh("certificate-section.html");
-    certificateLoaded = true;
-  } catch {
-    certificateMount.innerHTML = "<p>Gagal memuat konten Certificate and Learning.</p>";
-  }
-}
-
-async function loadOnlineSection() {
-  if (onlineLoaded) return;
-  try {
-    onlineMount.innerHTML = await fetchHtmlFresh("online-section.html");
-    onlineLoaded = true;
-  } catch {
-    onlineMount.innerHTML = "<p>Gagal memuat konten Online Presence.</p>";
-  }
-}
-
-async function loadContactSection() {
-  if (contactLoaded) return;
-  try {
-    contactMount.innerHTML = await fetchHtmlFresh("contact-section.html");
-    contactLoaded = true;
-  } catch {
-    contactMount.innerHTML = "<p>Gagal memuat konten Contact Section.</p>";
-  }
-}
-
-async function ensureDynamicSections() {
-  await Promise.all([
-    loadAboutSection(),
-    loadSkillsSection(),
-    loadProjectsSection(),
-    loadCertificateSection(),
-    loadOnlineSection(),
-    loadContactSection(),
-    loadOverlayTemplate(),
-  ]);
-}
-
-function unlockScroll() {
-  body.classList.remove("locked-scroll", "overlay-open");
-  body.classList.add("unlocked-scroll");
-  body.style.height = "auto";
-  body.style.overflowX = "hidden";
-  body.style.overflowY = "auto";
-}
-
-async function unlockAndPrepareSections() {
-  await ensureDynamicSections();
-  unlockScroll();
-}
-
-async function goToAbout(event) {
-  event.preventDefault();
-  closeMobileMenu();
-  await unlockAndPrepareSections();
-  setActiveMenu("about");
-  aboutSection.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-async function goToSkills(event) {
-  if (body.classList.contains("locked-scroll")) {
-    await goToAbout(event);
-    return;
+  if (sectionObserver) {
+    sectionObserver.disconnect();
   }
 
-  event.preventDefault();
-  closeMobileMenu();
-  await unlockAndPrepareSections();
-  setActiveMenu("skills");
-  skillsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+  const sectionIds = ["home", "about", "skills", "experience", "projects", "certificate", "contact"];
+  sectionObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (visible) {
+        setActiveMenu(visible.target.id);
+      }
+    },
+    { rootMargin: "-28% 0px -58% 0px", threshold: [0, 0.15, 0.35] }
+  );
+
+  sectionIds.forEach((id) => {
+    const section = document.getElementById(id);
+    if (section) sectionObserver.observe(section);
+  });
 }
 
-async function goToProjects(event) {
-  if (body.classList.contains("locked-scroll")) {
-    await goToAbout(event);
-    return;
-  }
-
-  event.preventDefault();
-  closeMobileMenu();
-  await unlockAndPrepareSections();
-  setActiveMenu("project");
-  projectsSection.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-async function goToContact(event) {
-  if (body.classList.contains("locked-scroll")) {
-    await goToAbout(event);
-    return;
-  }
-
-  event.preventDefault();
-  closeMobileMenu();
-  await unlockAndPrepareSections();
-  setActiveMenu("contact");
-  contactSection.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-function goToHome(event) {
-  event.preventDefault();
-  closeMobileMenu();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  setActiveMenu("home");
-}
-
-function closeOverlay() {
+function closeProjectOverlay() {
   const overlay = document.getElementById("projectOverlay");
-  if (!overlay) return;
+  if (!overlay || overlay.hidden) return;
+
   overlay.hidden = true;
   body.classList.remove("overlay-open");
+
+  if (activeDialogTrigger) {
+    activeDialogTrigger.focus();
+    activeDialogTrigger = null;
+  }
 }
 
-function openOverlay(projectKey, fallbackTitle = "Detail Project") {
+function setOverlayLink(link, href) {
+  if (!link) return;
+
+  if (href) {
+    link.href = href;
+    link.hidden = false;
+  } else {
+    link.removeAttribute("href");
+    link.hidden = true;
+  }
+}
+
+function openProjectOverlay(projectKey, trigger) {
   const overlay = document.getElementById("projectOverlay");
   const gallery = document.getElementById("overlayGallery");
   const meta = document.getElementById("overlayMeta");
-  const titleEl = document.getElementById("projectDetailTitle");
-  const descriptionEl = document.getElementById("overlayDescription");
-  const systemLink = document.getElementById("overlaySystem");
+  const title = document.getElementById("projectDetailTitle");
+  const description = document.getElementById("overlayDescription");
   const caseStudyLink = document.getElementById("overlayCaseStudy");
   const prototypeLink = document.getElementById("overlayPrototype");
-  if (!overlay || !gallery || !meta || !titleEl || !descriptionEl || !systemLink || !caseStudyLink || !prototypeLink) return;
+  const systemLink = document.getElementById("overlaySystem");
+
+  if (!overlay || !gallery || !meta || !title || !description) return;
 
   const detail = projectDetails[projectKey];
+  const fallbackTitle =
+    trigger?.closest(".project-item")?.querySelector("h3")?.textContent?.trim() || "Project detail";
+
+  activeDialogTrigger = trigger || document.activeElement;
+
   if (!detail) {
-    titleEl.textContent = fallbackTitle;
-    descriptionEl.textContent = "";
+    title.textContent = fallbackTitle;
+    description.textContent = "Detail project belum tersedia.";
     gallery.innerHTML = "";
-    meta.innerHTML = "<p><span>Info:</span> Detail project belum tersedia.</p>";
-    systemLink.hidden = true;
-    caseStudyLink.hidden = true;
-    prototypeLink.hidden = true;
+    meta.innerHTML = `
+      <p>
+        <span>Information</span>
+        <strong>Detail project belum tersedia.</strong>
+      </p>
+    `;
+    setOverlayLink(caseStudyLink, "");
+    setOverlayLink(prototypeLink, "");
+    setOverlayLink(systemLink, "");
   } else {
-    titleEl.textContent = detail.title || fallbackTitle;
-    descriptionEl.textContent = detail.description || "";
-    gallery.innerHTML = detail.images
+    title.textContent = detail.title || fallbackTitle;
+    description.textContent = detail.description || "";
+    gallery.innerHTML = (detail.images || [])
       .slice(0, 4)
-      .map((src) => `<img src="${src}" alt="Project detail" />`)
+      .map(
+        (src, index) =>
+          `<img src="${src}" alt="${detail.title} screen ${index + 1}" />`
+      )
       .join("");
-    const safeRole = detail.role || "-";
-    const safeTools = detail.tools || "-";
-    const safePlatform = detail.platform || "-";
-    const safeDuration = detail.duration || "-";
-    const safeCategory = detail.category || "-";
-    const loginInfo =
+
+    const loginInformation =
       detail.loginEmail || detail.loginPassword
         ? `
-      <div class="project-login-info">
-        <p><span>Login Email:</span> ${detail.loginEmail || "-"}</p>
-        <p><span>Password:</span> ${detail.loginPassword || "-"}</p>
-      </div>
-    `
+          <div class="project-login-info">
+            <p><span>Login email</span><strong>${detail.loginEmail || "-"}</strong></p>
+            <p><span>Password</span><strong>${detail.loginPassword || "-"}</strong></p>
+          </div>
+        `
         : "";
+
     meta.innerHTML = `
-      <p><span>Role:</span> ${safeRole}</p>
-      <p><span>Tools:</span> ${safeTools}</p>
-      <p><span>Platform:</span> ${safePlatform}</p>
-      <p><span>Duration:</span> ${safeDuration}</p>
-      <p><span>Category:</span> ${safeCategory}</p>
-      ${loginInfo}
+      <p><span>Role</span><strong>${detail.role || "-"}</strong></p>
+      <p><span>Tools</span><strong>${detail.tools || "-"}</strong></p>
+      <p><span>Platform</span><strong>${detail.platform || "-"}</strong></p>
+      <p><span>Duration</span><strong>${detail.duration || "-"}</strong></p>
+      <p><span>Category</span><strong>${detail.category || "-"}</strong></p>
+      ${loginInformation}
     `;
 
-    if (detail.systemUrl) {
-      systemLink.href = detail.systemUrl;
-      systemLink.hidden = false;
-    } else {
-      systemLink.hidden = true;
-    }
-
-    if (detail.caseStudy) {
-      caseStudyLink.href = detail.caseStudy;
-      caseStudyLink.hidden = false;
-    } else {
-      caseStudyLink.hidden = true;
-    }
-
-    if (detail.prototype) {
-      prototypeLink.href = detail.prototype;
-      prototypeLink.hidden = false;
-    } else {
-      prototypeLink.hidden = true;
-    }
+    setOverlayLink(caseStudyLink, detail.caseStudy);
+    setOverlayLink(prototypeLink, detail.prototype);
+    setOverlayLink(systemLink, detail.systemUrl);
   }
 
   overlay.hidden = false;
   body.classList.add("overlay-open");
+  requestAnimationFrame(() => overlay.querySelector(".project-overlay-close")?.focus());
 }
 
-aboutTriggers.forEach((trigger) => trigger.addEventListener("click", goToAbout));
-skillsTriggers.forEach((trigger) => trigger.addEventListener("click", goToSkills));
-projectsTriggers.forEach((trigger) => trigger.addEventListener("click", goToProjects));
-contactTriggers.forEach((trigger) => trigger.addEventListener("click", goToContact));
+function openCertificateLightbox(card) {
+  if (!certificateLightbox || !certificateLightboxImage || !certificateLightboxTitle) return;
 
-const homeNav = document.querySelector('.nav-links a[data-nav="home"]');
-if (homeNav) homeNav.addEventListener("click", goToHome);
+  const image = card.querySelector("img");
+  if (!image) return;
 
-const mobileHomeNav = document.querySelector('.mobile-menu-list a[data-nav="home"]');
-if (mobileHomeNav) mobileHomeNav.addEventListener("click", goToHome);
+  activeDialogTrigger = card;
+  certificateLightboxImage.src = image.currentSrc || image.src;
+  certificateLightboxImage.alt = image.alt;
+  certificateLightboxTitle.textContent = card.dataset.certificateTitle || image.alt;
+  certificateLightbox.hidden = false;
+  body.classList.add("lightbox-open");
+  requestAnimationFrame(() => certificateLightbox.querySelector(".certificate-lightbox__close")?.focus());
+}
 
-if (mobileMenuButton) {
-  mobileMenuButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-    toggleMobileMenu();
+function closeCertificateLightbox() {
+  if (!certificateLightbox || certificateLightbox.hidden) return;
+
+  certificateLightbox.hidden = true;
+  certificateLightboxImage.src = "";
+  body.classList.remove("lightbox-open");
+
+  if (activeDialogTrigger) {
+    activeDialogTrigger.focus();
+    activeDialogTrigger = null;
+  }
+}
+
+function updateHeaderState() {
+  siteHeader?.classList.toggle("is-scrolled", window.scrollY > 18);
+}
+
+function initializeContactForm() {
+  const form = document.querySelector(".contact-form");
+  if (!form) return;
+
+  form.addEventListener("submit", () => {
+    const button = form.querySelector("button[type='submit']");
+    if (!button || !form.checkValidity()) return;
+    button.dataset.originalText = button.innerHTML;
+    button.innerHTML = "Sending...";
+    button.disabled = true;
   });
 }
 
+const sectionsReady = Promise.all(partials.map(loadPartial)).then(() => {
+  initializeRevealAnimations();
+  initializeSectionObserver();
+  initializeContactForm();
+});
+
+mobileMenuButton?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  toggleMobileMenu();
+});
+
 document.addEventListener("click", async (event) => {
+  const anchor = event.target.closest('a[href^="#"]');
+  if (anchor) {
+    const targetId = anchor.getAttribute("href").slice(1);
+    if (targetId) {
+      event.preventDefault();
+      await sectionsReady;
+      const target = document.getElementById(targetId);
+      closeMobileMenu();
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   if (
     mobileMenuPanel &&
     mobileMenuButton &&
@@ -428,60 +394,52 @@ document.addEventListener("click", async (event) => {
     closeMobileMenu();
   }
 
-  const overlayButton = event.target.closest("[data-open-overlay]");
-  if (overlayButton) {
+  const projectTrigger = event.target.closest("[data-open-overlay]");
+  if (projectTrigger) {
     event.preventDefault();
-    await ensureDynamicSections();
-    const projectTitle =
-      overlayButton.closest(".project-item")?.querySelector("h3")?.textContent?.trim() || "Detail Project";
-    openOverlay(overlayButton.dataset.project, projectTitle);
+    await sectionsReady;
+    openProjectOverlay(projectTrigger.dataset.project, projectTrigger);
     return;
   }
 
   if (event.target.closest("[data-close-overlay]")) {
-    closeOverlay();
+    closeProjectOverlay();
+    return;
+  }
+
+  const certificateCard = event.target.closest("[data-certificate]");
+  if (certificateCard) {
+    openCertificateLightbox(certificateCard);
+    return;
+  }
+
+  if (event.target.closest("[data-close-certificate]")) {
+    closeCertificateLightbox();
   }
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeOverlay();
+  if (event.key !== "Escape") return;
+
+  if (!certificateLightbox?.hidden) {
+    closeCertificateLightbox();
+    return;
+  }
+
+  const overlay = document.getElementById("projectOverlay");
+  if (overlay && !overlay.hidden) {
+    closeProjectOverlay();
+    return;
+  }
+
+  closeMobileMenu();
 });
 
-const observer = new IntersectionObserver(
-  (entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
+window.addEventListener("scroll", updateHeaderState, { passive: true });
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 1120) closeMobileMenu();
+});
 
-      if (entry.target.id === "about" && body.classList.contains("unlocked-scroll")) {
-        setActiveMenu("about");
-      }
-
-      if (entry.target.id === "skills" && body.classList.contains("unlocked-scroll")) {
-        setActiveMenu("skills");
-      }
-
-      if (entry.target.id === "projects" && body.classList.contains("unlocked-scroll")) {
-        setActiveMenu("project");
-      }
-
-      if (entry.target.id === "contact" && body.classList.contains("unlocked-scroll")) {
-        setActiveMenu("contact");
-      }
-
-      if (entry.target.id === "home") {
-        setActiveMenu("home");
-      }
-    });
-  },
-  { threshold: 0.45 }
-);
-
-observer.observe(homeSection);
-observer.observe(aboutSection);
-observer.observe(skillsSection);
-observer.observe(projectsSection);
-observer.observe(certificateSection);
-observer.observe(onlineSection);
-observer.observe(contactSection);
-
-ensureDynamicSections();
+document.getElementById("currentYear").textContent = new Date().getFullYear();
+updateHeaderState();
+initializeRevealAnimations();

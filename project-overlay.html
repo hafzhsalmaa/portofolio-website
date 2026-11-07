@@ -1,33 +1,41 @@
 <div class="project-overlay" id="projectOverlay" hidden>
-  <div class="project-overlay-backdrop" data-close-overlay></div>
-  <div class="project-overlay-dialog" role="dialog" aria-modal="true" aria-labelledby="projectDetailTitle">
-    <button type="button" class="project-overlay-close" aria-label="Close detail" data-close-overlay>&times;</button>
+  <button class="project-overlay-backdrop" type="button" data-close-overlay aria-label="Close project details"></button>
 
-    <div class="project-overlay-header">
-      <h3 id="projectDetailTitle" class="project-overlay-title">Detail Project</h3>
+  <div class="project-overlay-dialog" role="dialog" aria-modal="true" aria-labelledby="projectDetailTitle">
+    <button type="button" class="project-overlay-close" aria-label="Close project details" data-close-overlay>&times;</button>
+
+    <header class="project-overlay-header">
+      <p class="project-overlay-kicker">Project case study</p>
+      <h2 id="projectDetailTitle" class="project-overlay-title">Project detail</h2>
       <p id="overlayDescription" class="project-overlay-description"></p>
-    </div>
+    </header>
 
     <div class="project-overlay-gallery" id="overlayGallery"></div>
 
-    <div class="project-overlay-meta" id="overlayMeta">
-      <p><span>Role:</span> -</p>
-      <p><span>Tools:</span> -</p>
-      <p><span>Platform:</span> -</p>
-      <p><span>Duration:</span> -</p>
-      <p><span>Category:</span> -</p>
+    <div class="project-overlay-info">
+      <p class="project-overlay-label">Project information</p>
+      <div class="project-overlay-meta" id="overlayMeta">
+        <p><span>Role</span><strong>-</strong></p>
+        <p><span>Tools</span><strong>-</strong></p>
+        <p><span>Platform</span><strong>-</strong></p>
+        <p><span>Duration</span><strong>-</strong></p>
+        <p><span>Category</span><strong>-</strong></p>
+      </div>
     </div>
 
-    <div class="project-overlay-cta" id="overlayCta">
-      <a id="overlayCaseStudy" class="overlay-btn overlay-btn--primary" href="#" target="_blank" rel="noopener noreferrer" hidden>
-        View Case Study
-      </a>
-      <a id="overlayPrototype" class="overlay-btn overlay-btn--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>
-        View Prototype
-      </a>
-      <a id="overlaySystem" class="overlay-btn overlay-btn--primary" href="#" target="_blank" rel="noopener noreferrer" hidden>
-        View System
-      </a>
+    <div class="project-overlay-footer">
+      <p>Explore the process, prototype, or live system.</p>
+      <div class="project-overlay-cta" id="overlayCta">
+        <a id="overlayCaseStudy" class="overlay-btn overlay-btn--primary" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          View Case Study
+        </a>
+        <a id="overlayPrototype" class="overlay-btn overlay-btn--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          View Prototype
+        </a>
+        <a id="overlaySystem" class="overlay-btn overlay-btn--secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          View System
+        </a>
+      </div>
     </div>
   </div>
 </div>
